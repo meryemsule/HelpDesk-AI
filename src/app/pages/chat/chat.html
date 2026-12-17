@@ -1,0 +1,67 @@
+<div class="layout" [class.closed]="collapsed()" [class.mobile-open]="drawer()" (keydown.escape)="drawer.set(false)">
+  @if (drawer()) { <button class="shade" aria-label="Menüyü kapat" (click)="drawer.set(false)"></button> }
+  <aside class="sidebar">
+    <div class="brand"><img src="/simge.svg" alt="">HelpDesk <span>AI</span></div>
+    <button class="new" [disabled]="sending()" (click)="newChat()"><i class="pi pi-pen-to-square"></i>Yeni sohbet</button>
+    <h2>Sohbet geçmişi</h2>
+    <nav>
+      @for (h of histories(); track h.id) {
+        <div class="row" [class.active]="h.id === currentId()">
+          <button [disabled]="sending()" (click)="open(h)"><i class="pi pi-comment"></i>{{ categories[h.category] }} #{{ h.id }}</button>
+          <button title="Sohbeti sil" aria-label="Sohbeti sil" (click)="remove(h.id, $event)"><i class="pi pi-trash"></i></button>
+        </div>
+      } @empty { <p>İlk sohbetin burada görünecek.</p> }
+    </nav>
+    <div class="profile">
+      <b>{{ user()?.firstName?.charAt(0) }}{{ user()?.lastName?.charAt(0) }}</b>
+      <span>{{ user()?.fullName }}</span>
+      <button title="Çıkış yap" aria-label="Çıkış yap" (click)="logout()"><i class="pi pi-sign-out"></i></button>
+    </div>
+  </aside>
+  <main [class.welcome]="!messages().length">
+    <header>
+      <button class="desktop" aria-label="Kenar çubuğunu aç veya kapat" (click)="collapsed.set(!collapsed())"><i class="pi pi-bars"></i></button>
+      <button class="mobile" aria-label="Menüyü aç" (click)="drawer.set(true)"><i class="pi pi-bars"></i></button>
+      HelpDesk Asistanı
+      <button class="fresh" title="Yeni sohbet" aria-label="Yeni sohbet" (click)="newChat()"><i class="pi pi-pen-to-square"></i></button>
+    </header>
+    <div class="messages" #scroller aria-live="polite">
+      @for (m of messages(); track $index) {
+        <article [class.user]="m.role === 'user'">
+          @if (m.role === 'assistant') { <img src="/simge.svg" alt="Asistan"> }
+          <div>{{ m.content }}</div>
+        </article>
+      }
+      @if (sending()) { <article><i class="pi pi-spin pi-spinner"></i> Bir saniye…</article> }
+    </div>
+    <section>
+      @if (!messages().length) {
+        <div class="greeting">
+          <img src="/simge.svg" alt="">
+          <h1>Merhaba, {{ user()?.firstName }}.</h1>
+          <p>Bugün sana nasıl yardımcı olabilirim?</p>
+        </div>
+      }
+      @if (error()) { <p role="alert">{{ error() }}</p> }
+      <form (ngSubmit)="send()">
+        <textarea name="msg" #draft rows="1" aria-label="Mesaj" placeholder="Bir soru sor…" [disabled]="sending()" [(ngModel)]="input" (input)="resize()" (keydown)="keydown($event)"></textarea>
+        <div class="tools">
+          <label><i class="pi pi-th-large"></i>
+            <select aria-label="Kategori" [(ngModel)]="category" name="category" [disabled]="currentId() !== null || sending()">
+              @for (c of categories.slice(1); track c; let i = $index) { <option [ngValue]="i + 1">{{ c }}</option> }
+            </select>
+          </label>
+          <button class="send" type="submit" title="Gönder" aria-label="Gönder" [disabled]="sending() || !input.trim()"><i class="pi pi-arrow-up"></i></button>
+        </div>
+      </form>
+      @if (!messages().length && !sending()) {
+        <div class="suggestions">
+          <button (click)="suggest('Şifremi nasıl yenilerim?')"><i class="pi pi-key"></i>Şifremi nasıl yenilerim?</button>
+          <button (click)="suggest('VPN bağlantısını nasıl kurarım?')"><i class="pi pi-globe"></i>VPN bağlantısı</button>
+          <button (click)="suggest('E-posta hesabımı nasıl kurarım?')"><i class="pi pi-envelope"></i>E-posta kurulumu</button>
+        </div>
+      }
+    </section>
+    <footer>Gizli bilgilerini ve parolanı paylaşma.</footer>
+  </main>
+</div>

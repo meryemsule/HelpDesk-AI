@@ -1,0 +1,33 @@
+main { flex:1; min-width:0; display:flex; flex-direction:column; background:#fff; }
+header { display:flex; align-items:center; gap:12px; padding:16px 20px; font-weight:600; font-size:17px; }
+header button { padding:10px; border-radius:10px; }
+header button:hover,.suggestions button:hover { background:#eef7f8; }
+.fresh { margin-left:auto; }
+.messages { flex:1; overflow:auto; min-height:0; }
+section,article { width:min(740px,92%); margin:auto; }
+article { display:flex; gap:16px; padding:18px 0; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; align-items:flex-start; }
+article img { width:28px; }
+.user { justify-content:flex-end; }
+.user div { background:#edf3f7; padding:12px 19px; border-radius:22px; max-width:83%; }
+.welcome { overflow:auto; background:radial-gradient(ellipse at 50% 50%,#f1fafb,transparent 64%); }
+.welcome .messages { flex:0 0 auto; }
+.welcome section { padding:28px 0 60px; }
+.greeting { text-align:center; margin:0 auto 32px; }
+.greeting img { width:56px; }
+h1 { font-size:clamp(28px,4vw,42px); font-weight:600; letter-spacing:-.045em; margin:14px 0 6px; overflow-wrap:anywhere; }
+.greeting p { color:#55697d; margin:0; font-size:clamp(16px,2vw,21px); }
+form { background:white; border:1px solid #d5e0e7; box-shadow:0 8px 34px #133c5b0d,0 2px 5px #133c5b09; border-radius:26px; padding:18px 16px 13px; }
+form:focus-within { border-color:#409ba5; }
+textarea { width:100%; resize:none; border:none; outline:none; padding:0 6px; line-height:24px; color:inherit; }
+.tools,label,.suggestions,.suggestions button { display:flex; align-items:center; }
+.tools { margin-top:16px; justify-content:space-between; }
+label,.suggestions button { color:#3f556b; border:1px solid #dae4ea; border-radius:24px; padding:9px 13px; gap:9px; font-size:14px; background:white; }
+select { background:transparent; color:inherit; border:none; width:auto; }
+.send { background:#103c60; color:white; border-radius:50%; width:40px; height:40px; }
+.send:disabled { background:#e6edf2; color:#647a91; }
+.send:enabled:hover { background:#007b85; }
+.suggestions { justify-content:center; margin-top:21px; gap:10px; flex-wrap:wrap; }
+.suggestions i,label i { color:#00838c; font-size:14px; }
+footer { text-align:center; color:#627487; font-size:12px; padding:13px 8px 18px; }
+[role=alert] { color:#a52727; }
+@media(max-width:540px) { header { padding:10px; } .suggestions button { font-size:13px; } .welcome section { padding-bottom:24px; } }

@@ -1,0 +1,28 @@
+.auth-wrap { min-height:100dvh; display:grid; grid-template-columns:46% 1fr; }
+.intro { position:relative; padding:clamp(36px,5vw,88px); color:white; background:url('/dalga.svg') center bottom / 100% auto no-repeat, radial-gradient(ellipse at 90% 95%,#075366,transparent 60%),linear-gradient(135deg,#091b36,#12335a); }
+.pitch { margin-top:clamp(62px,15vh,180px); }
+h1 { font-size:clamp(38px,4.4vw,78px); line-height:1.09; letter-spacing:-.055em; margin:0; font-weight:600; }
+.pitch p { color:#d0dfeb; max-width:350px; line-height:1.65; font-size:17px; }
+.auth-card { width:min(390px,85%); margin:auto; padding:42px 0; display:flex; flex-direction:column; }
+.auth-card .brand { display:none; }
+h2 { font-size:32px; letter-spacing:-1.1px; margin:0; }
+.sub { margin:8px 0 18px; color:#607287; line-height:1.5; }
+label { font-size:14px; font-weight:600; margin:17px 0 7px; }
+.links { display:flex; justify-content:space-between; margin-top:24px; font-size:14px; }
+a { color:#006d7a; text-decoration:none; font-weight:600; }
+a:hover { text-decoration:underline; }
+.error,.ok { padding:12px; border-radius:10px; font-size:14px; background:#e6f7f4; color:#116756; }
+.error { background:#fff1f0; color:#a22727; }
+.password { position:relative; }
+.password button { position:absolute; right:4px; top:4px; width:40px; height:40px; color:#50697c; }
+.password input { padding-right:48px; }
+input { width:100%; border:1px solid; outline:none; }
+input { border-radius:11px; height:48px; border-color:#ccd6df; font-size:15px; padding-left:14px; }
+input:focus { border-color:#018696; box-shadow:0 0 0 3px #00aeb418; }
+button[type=submit] { width:100%; border:0; background:#11365b; color:white; margin-top:26px; height:49px; border-radius:11px; }
+button[type=submit]:hover { background:#075467; }
+@media(max-width:800px) {
+ .auth-wrap { display:flex; }
+ .intro { display:none; }
+ .auth-card .brand { display:flex; margin-bottom:44px; }
+}

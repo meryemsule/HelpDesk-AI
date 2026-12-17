@@ -1,0 +1,36 @@
+html,body { margin:0; height:100%; font-family:"Segoe UI",Arial,sans-serif; color:#102944; }
+* { box-sizing:border-box; }
+button,select,input,textarea { font:inherit; }
+button,select { cursor:pointer; }
+button:disabled,select:disabled { cursor:default; }
+button { border:0; color:inherit; background:none; }
+button:focus-visible,select:focus-visible { outline:2px solid #18b8be; outline-offset:2px; }
+.brand { display:flex; align-items:center; gap:9px; font-size:23px; font-weight:800; letter-spacing:-1px; }
+.brand img { width:33px; }
+.brand span { font-size:16px; font-weight:400; letter-spacing:0; border-left:1px solid #8495aa85; padding-left:12px; margin-left:3px; }
+
+app-chat .layout { display:flex; height:100dvh; overflow:hidden; }
+app-chat .sidebar { width:275px; flex:none; display:flex; flex-direction:column; padding:26px 17px 14px; background:linear-gradient(160deg,#0e2849,#091c35); color:#fff; }
+app-chat .brand { margin:0 8px 36px; }
+app-chat .new { display:flex; gap:12px; align-items:center; border:1px solid #79dfde4a; background:#1d525f; border-radius:12px; padding:14px 16px; font-weight:600; font-size:15px; }
+app-chat .new i { color:#8df2e3; }
+app-chat h2 { margin:35px 12px 11px; font-size:13px; font-weight:500; color:#a7bcd1; }
+app-chat nav { overflow:auto; flex:1; }
+app-chat nav p { margin:10px 12px; font-size:14px; color:#a7bcd1; }
+app-chat .row,app-chat .profile { display:flex; align-items:center; font-size:14px; gap:10px; }
+app-chat .row { border-radius:10px; color:#e2ecf8; margin-bottom:4px; }
+app-chat .row button,app-chat .profile button { padding:13px 11px; display:flex; gap:11px; align-items:center; }
+app-chat .row button:first-child { flex:1; }
+app-chat .row i { font-size:14px; color:#b6cbe0; }
+app-chat .row:hover,app-chat .row.active,app-chat .new:hover { background:#ffffff20; }
+app-chat .profile { border-top:1px solid #ffffff24; padding:14px 0 0 6px; }
+app-chat .profile b { background:#c6ece6; color:#11525c; border-radius:50%; padding:9px; text-transform:uppercase; }
+app-chat .profile span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+app-chat .mobile,app-chat .shade { display:none; }
+@media(min-width:761px) { app-chat .closed .sidebar { display:none; } }
+@media(max-width:760px) {
+ app-chat .desktop,app-chat .sidebar { display:none; }
+ app-chat .mobile { display:block; }
+ app-chat .mobile-open .sidebar { display:flex; position:fixed; inset:0 auto 0 0; z-index:3; max-width:85%; }
+ app-chat .shade { display:block; position:fixed; inset:0; background:#07182c77; z-index:2; }
+}

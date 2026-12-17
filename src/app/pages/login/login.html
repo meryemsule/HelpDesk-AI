@@ -1,0 +1,26 @@
+<div class="auth-wrap">
+  <aside class="intro">
+    <div class="brand"><img src="/simge.svg" alt="">HelpDesk <span>AI</span></div>
+    <div class="pitch"><h1>Nasıl yardımcı<br>olabilirim?</h1>
+      <p>Teknik destek, insan kaynakları ve genel soruların için tek bir sohbet alanı.</p>
+    </div>
+  </aside>
+  <form class="auth-card" (ngSubmit)="submit()">
+    <div class="brand"><img src="/simge.svg" alt="">HelpDesk <span>AI</span></div>
+    <h2>Tekrar hoş geldin</h2>
+    <p class="sub">Sohbetlerine devam etmek için giriş yap.</p>
+    @if (error()) { <div class="error">{{ error() }}</div> }
+    <label for="email">E-posta</label>
+    <input id="email" name="email" type="email" placeholder="demo@example.com" [(ngModel)]="email" required />
+    <label for="pass">Şifre</label>
+    <div class="password">
+      <input id="pass" [type]="visible() ? 'text' : 'password'" name="password" placeholder="Şifre" [(ngModel)]="password" autocomplete="current-password" required />
+      <button type="button" [attr.aria-label]="visible() ? 'Şifreyi gizle' : 'Şifreyi göster'" (click)="visible.set(!visible())"><i [class]="visible() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i></button>
+    </div>
+    <button type="submit" [disabled]="loading()">{{ loading() ? "Bekleyin…" : "Giriş yap" }}</button>
+    <div class="links">
+      <a routerLink="/forgot-password">Şifremi unuttum</a>
+      <a routerLink="/register">Kayıt ol</a>
+    </div>
+  </form>
+</div>
