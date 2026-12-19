@@ -1,4 +1,4 @@
-﻿using ChatBotApi.Data;
+using ChatBotApi.Data;
 using ChatBotApi.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,11 +21,13 @@ public class ChatMessageRepository : IChatMessageRepository
         return rows;
     }
 
-    public async Task SaveExchangeAsync(int id, string question, string answer, CancellationToken ct)
+    public async Task SaveExchangeAsync(int id, string question, ChatBotApi.DTOs.AssistantReply answer, CancellationToken ct)
     {
         _context.ChatMessages.AddRange(
             new ChatMessage { ChatHistoryId = id, SenderType = (int)SenderType.User, Message = question },
-            new ChatMessage { ChatHistoryId = id, SenderType = (int)SenderType.Bot, Message = answer });
+            new ChatMessage { ChatHistoryId = id, SenderType = (int)SenderType.Bot, Message = answer.Message,
+                ReplyJson = System.Text.Json.JsonSerializer.Serialize(
+                    new ChatBotApi.DTOs.ReplyMetadata(answer.Mode, answer.Sources)) });
         await _context.SaveChangesAsync(ct);
     }
 

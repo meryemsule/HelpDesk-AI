@@ -1,8 +1,21 @@
 # HelpDesk AI
 
-Angular ve ASP.NET Core ile geliştirilmiş Türkçe destek asistanı. Kullanıcılar kategori seçerek soru sorabilir, önceki konuşmalarına dönebilir ve sohbetlerini silebilir. Yönetici, sık sorulan soruları (SSS) Qdrant'a indeksleyebilir.
+Angular ve ASP.NET Core ile geliştirilmiş Türkçe destek asistanı. Kullanıcılar kategori seçerek soru sorabilir, önceki konuşmalarına dönebilir ve sohbetlerini silebilir. Yöneticiler kullanıcı hesaplarını yönetebilir, API isteklerini inceleyebilir ve sık sorulan soruları (SSS) Qdrant'a indeksleyebilir.
 
 **API anahtarı olmadan deneyebilirsin.** Yerel modda uygulama, soruyu seçilen kategorideki SSS kayıtlarıyla karşılaştırır. AI bağlantısı kurulduğunda model, yanıt hazırlarken aynı kategorinin kayıtlarını ve konuşmanın son 10 mesajını kullanır.
+
+## Sohbet kaynakları ve öneriler
+
+- GET /api/chat/suggestions/{category} oturum açan kullanıcıya seçili kategoriden en fazla üç etkin soru döndürür. Boş kategoride öneriler gizlenir.
+- Yerel modda SQL Server Türkçe büyük/küçük harf eşleştirmesi yapar. Model açıkken vektör araması sonuç vermezse tam eşleşme öncelikli en çok sekiz etkin kayıt kullanılır. Bu seçim bir benzerlik puanı değildir.
+- İlgili SSS kayıtları yanıt hazırlanırken seçilen bağlamı gösterir. Modelin her bir kaydı kullandığını garanti etmez. Başlıklar ve varsa puanlar gönderim anındaki hâliyle saklanır.
+- Yerel demoda başlangıçta eski ChatMessages tablosuna eksikse ReplyJson alanı eklenir ve eksik örnek sorular tamamlanır. Önceki sohbetlere geriye dönük kaynak eklenmez. Özel SQL kurulumunda yedek aldıktan sonra AppDbContext için AddReplyMetadata geçişini uygula. EnsureCreated ile oluşturulmuş eski demo veritabanında EF migration çalıştırma.
+
+## Yönetim paneli
+
+Aşağıdaki kurulumdan sonra proje klasöründe yönetici demosunu başlatmak için PowerShell'de `.\Baslat.cmd admin` çalıştır. İlk açılışta `admin@example.test` hesabı için en az 12 karakterli bir parola seç. Parolayı iki kez gir ve her girişten sonra Enter tuşuna bas. Konsolu açık tut. [Giriş sayfası](http://localhost:5092/login) sunucu hazır olduğunda otomatik açılır.
+
+Yönetici girişi seni `/admin` sayfasına yönlendirir. Standart kullanıcıları arayabilir, ekleyebilir, düzenleyebilir ve sohbetleriyle birlikte silebilirsin. İşlem kayıtlarında son 200 API isteğinin zamanı, yolu, durum kodu ve süresi görünür. Bu kayıtlar sunucu kapanınca silinir. Yönetici demosu, normal demodan ayrı `_Admin` son ekli LocalDB veritabanları kullanır.
 
 ## Hızlı başlangıç
 
@@ -89,15 +102,15 @@ Kategori kodları 1 Genel, 2 Teknik ve 3 İnsan Kaynakları. Demo verisi yalnız
 ```powershell
 npm ci
 npm run build
+npm test -- --watch=false
 dotnet build ChatBotApi.csproj -c Release
 node tests/backend.mjs
 ```
 
-Testler 5197 portunda geçici API açar, demo veritabanında geçici kullanıcılar oluşturur ve tamamlandığında siler. JWT, yetki ayrımı, sohbet sahipliği, yerel SSS, mesaj sırası ve konuşma bağlamını sınar. AI ve embedding çağrıları yerel bir HTTP sunucusuna gider. Canlı Qdrant ve SMTP bu testlere dahil değildir.
+Testler 5197 portunda geçici API açar, ayrı _Tests LocalDB veritabanlarında geçici kullanıcılar oluşturur ve tamamlandığında siler. JWT, yetki ayrımı, sohbet sahipliği, yerel SSS, mesaj sırası ve konuşma bağlamını sınar. AI ve embedding çağrıları yerel bir HTTP sunucusuna gider. Canlı Qdrant ve SMTP bu testlere dahil değildir.
 
 Arayüzü değiştirirken API açıkken ayrı terminalde `npm start` çalıştırıp [Angular geliştirme sunucusuna](http://localhost:4200) bağlanabilirsin. Tek portlu sürümü güncellemek için `npm run build` çalıştır.
 
 ## Veri gizliliği
 
 Demo yerel geliştirme içindir. AI açıldığında mesajlar ve seçilen SSS içerikleri yapılandırılan sağlayıcıya gönderilir. İndeksleme etkin SSS içeriklerini embedding servisine, vektörler ile kategori kimliklerini Qdrant'a iletir. Kullanım öncesinde [güvenlik notlarını](SECURITY.md) incele.
-

@@ -79,6 +79,7 @@ public class UserService : IUserService
             FirstName = user.FirstName,
             LastName = user.LastName,
             Email = user.Email,
+            Role = user.Role.Name,
             Token = token
         };
     }
@@ -90,6 +91,7 @@ public class UserService : IUserService
         return users.Select(user => new UserResponseDto
         {
             Id = user.Id,
+            Role = user.Role.Name,
             FirstName = user.FirstName,
             LastName = user.LastName,
             Email = user.Email

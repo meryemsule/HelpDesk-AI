@@ -15,8 +15,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 var config = builder.Configuration;
 var demo = builder.Environment.IsDevelopment() && config.GetValue<bool>("LocalDemo");
-var defaultConnection = demo ? @"Server=(localdb)\MSSQLLocalDB;Database=ChatBotDemo_HelpDeskAI;Trusted_Connection=True;TrustServerCertificate=True" : config.GetConnectionString("DefaultConnection");
-var helpDeskConnection = demo ? @"Server=(localdb)\MSSQLLocalDB;Database=HelpDeskDemo_HelpDeskAI;Trusted_Connection=True;TrustServerCertificate=True" : config.GetConnectionString("HelpDeskConnection");
+var suffix = demo && config.GetValue<bool>("DemoTests") ? "_Tests" : demo && config.GetValue<bool>("AdminDemo") ? "_Admin" : "";
+var defaultConnection = demo ? $@"Server=(localdb)\MSSQLLocalDB;Database=ChatBotDemo_HelpDeskAI{suffix};Trusted_Connection=True;TrustServerCertificate=True" : config.GetConnectionString("DefaultConnection");
+var helpDeskConnection = demo ? $@"Server=(localdb)\MSSQLLocalDB;Database=HelpDeskDemo_HelpDeskAI{suffix};Trusted_Connection=True;TrustServerCertificate=True" : config.GetConnectionString("HelpDeskConnection");
 if (string.IsNullOrWhiteSpace(config["Jwt:Key"]) && builder.Environment.IsDevelopment())
     config["Jwt:Key"] = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48));
 if (string.IsNullOrWhiteSpace(config["Jwt:Key"]) || string.IsNullOrWhiteSpace(defaultConnection) || string.IsNullOrWhiteSpace(helpDeskConnection))
@@ -64,6 +65,17 @@ builder.Services.AddScoped<FaqVectorService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var principal = context.Principal!;
+                var users = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                if (!int.TryParse(principal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var id)
+                    || !await users.Users.AnyAsync(x => x.Id == id))
+                    context.Fail("Hesap bulunamadı.");
+            }
+        };
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -86,6 +98,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddSingleton<ActivityLog>();
 
 builder.Services.AddControllers();
 
@@ -129,6 +142,11 @@ if (demo)
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.EnsureCreatedAsync();
+    // EnsureCreated does not upgrade existing demo tables.
+    await db.Database.ExecuteSqlRawAsync("""
+        IF COL_LENGTH('dbo.ChatMessages', 'ReplyJson') IS NULL
+            ALTER TABLE dbo.ChatMessages ADD ReplyJson nvarchar(max) NULL;
+        """);
     var desk = scope.ServiceProvider.GetRequiredService<HelpDeskDbContext>();
     await desk.Database.EnsureCreatedAsync();
     var technical = await desk.Categories.FirstOrDefaultAsync(c => c.Name == "Teknik");
@@ -139,19 +157,27 @@ if (demo)
         await desk.SaveChangesAsync();
     }
     config["HelpDeskCategories:Teknik"] = technical.Id.ToString();
-    if (!await desk.FAQs.AnyAsync())
+    var samples = new[] {
+        ("Şifremi nasıl yenilerim?", "Giriş ekranında Şifremi unuttum bağlantısını seçin. E-posta gönderimi için SMTP ayarı gerekir."),
+        ("VPN bağlantısını nasıl kurarım?", "Kurumunuzun sağladığı VPN uygulamasını açın ve BT ekibinin verdiği bağlantı profilini seçin. Profiliniz yoksa BT ekibinden isteyin."),
+        ("E-posta hesabımı nasıl kurarım?", "Posta uygulamasında Hesap ekle seçeneğini açın. Kurumsal adresinizi yazıp kurumunuzun oturum açma adımlarını izleyin.")
+    };
+    foreach (var (question, answer) in samples)
     {
+        if (await desk.FAQs.AnyAsync(f => f.CategoryId == technical.Id && f.Question == question)) continue;
         desk.FAQs.Add(new ChatBotApi.Models.FAQ {
             CategoryId = technical.Id, IsActive = true, Created = DateTime.UtcNow, CreatedBy = "Demo",
-            Question = "Şifremi nasıl yenilerim?",
-            Answer = "Giriş ekranında Şifremi unuttum bağlantısını seçin. E-posta gönderimi için SMTP ayarı gerekir."
+            Question = question, Answer = answer
         });
-        await desk.SaveChangesAsync();
     }
+    await desk.SaveChangesAsync();
+
 }
 using (var scope = app.Services.CreateScope())
 {
-    await DbSeeder.SeedAdminAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), config);
+    var accounts = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (suffix == "_Admin") await DbSeeder.SetupDemoAsync(accounts);
+    else await DbSeeder.SeedAdminAsync(accounts, config);
     if (config.GetValue<bool>("Qdrant:Enabled") && config.GetValue<bool>("Qdrant:IndexOnStartup"))
         await scope.ServiceProvider.GetRequiredService<FaqVectorService>().IndexAsync(null, CancellationToken.None);
 }
@@ -178,5 +204,16 @@ if (app.Environment.IsDevelopment() && File.Exists(Path.Combine(browser, "index.
     };
     app.UseStaticFiles(files);
     app.MapFallbackToFile("/{*path:nonfile}", "index.csr.html", files);
+}
+if (suffix == "_Admin" && OperatingSystem.IsWindows() && config.GetValue<bool>("OpenDemoBrowser"))
+{
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("http://localhost:5092/login") { UseShellExecute = true });
+        }
+        catch (Exception) { Console.WriteLine("Tarayicida http://localhost:5092/login adresini ac."); }
+    });
 }
 app.Run();

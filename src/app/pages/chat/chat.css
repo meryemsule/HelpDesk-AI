@@ -31,3 +31,9 @@ select { background:transparent; color:inherit; border:none; width:auto; }
 footer { text-align:center; color:#627487; font-size:12px; padding:13px 8px 18px; }
 [role=alert] { color:#a52727; }
 @media(max-width:540px) { header { padding:10px; } .suggestions button { font-size:13px; } .welcome section { padding-bottom:24px; } }
+
+.answer-mode { display:block; margin-top:.45rem; color:#476779; font-size:.8rem; }
+.references { white-space:normal; color:#185763; font-size:.9rem; }
+.references summary { cursor:pointer; padding:.25rem 0; }
+.references ul { margin:.2rem 0; padding-left:1.2rem; }
+.suggestions button { overflow-wrap:anywhere; max-width:100%; }

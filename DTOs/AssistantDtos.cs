@@ -18,3 +18,5 @@ public record VectorHit(int Id, float Score);
 public record ChatMessageRequest([Range(1, int.MaxValue)] int ChatHistoryId,
     [Required, StringLength(4000)] string Message);
 public record CreateChatHistoryRequest([EnumDataType(typeof(ChatCategory))] ChatCategory Category);
+
+public record ReplyMetadata(string Mode, IReadOnlyList<FaqSource> Sources);

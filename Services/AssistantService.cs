@@ -13,17 +13,15 @@ public class AssistantService(AiService ai, IHelpDeskService desk, FaqVectorServ
     {
         var categoryId = CategoryId(request.Category);
         var question = request.Message.Trim();
-        var faqs = await desk.GetFaqsByCategoryAsync(categoryId);
         if (!ai.Configured)
         {
-            var match = faqs.FirstOrDefault(f => string.Equals(f.Question.Trim(), question,
-                StringComparison.OrdinalIgnoreCase));
+            var match = await desk.ExactAsync(categoryId, question, ct);
             return match == null
                 ? new("AI bağlantısı yapılandırılmadı. Bu kategoride eşleşen bir SSS kaydı bulunamadı.", "offline", [])
                 : new("SSS yanıtı (AI kapalı) — " + match.Answer, "faq", [new(match.Id, match.Question)]);
         }
 
-        var sources = faqs.Take(8).Select(f => new FaqSource(f.Id, f.Question)).ToList();
+        List<FaqSource> sources = [];
         var mode = "ai";
         if (vectors.Enabled)
         {
@@ -44,6 +42,9 @@ public class AssistantService(AiService ai, IHelpDeskService desk, FaqVectorServ
             }
         }
 
+        var faqs = await desk.ContextAsync(categoryId, question, sources.Select(s => s.Id).ToArray(), ct);
+        if (mode == "ai")
+            sources = faqs.Select(f => new FaqSource(f.Id, f.Question)).ToList();
         var context = string.Join("\n\n", sources.Join(faqs, s => s.Id, f => f.Id,
             (_, f) => $"Soru: {f.Question}\nCevap: {f.Answer}"));
         var prompt = "Türkçe yanıt veren bir HelpDesk asistanısın. Yalnızca aşağıdaki SSS kayıtlarını kaynak olarak kullan. " +

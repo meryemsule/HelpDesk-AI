@@ -4,7 +4,7 @@ namespace ChatBotApi.Middleware;
 
 public class RequestLoggingMiddleware(RequestDelegate next, ILogger<RequestLoggingMiddleware> log)
 {
-    public async Task InvokeAsync(HttpContext ctx)
+    public async Task InvokeAsync(HttpContext ctx, ActivityLog activity)
     {
         var sw = Stopwatch.StartNew();
         try { await next(ctx); }
@@ -25,6 +25,16 @@ public class RequestLoggingMiddleware(RequestDelegate next, ILogger<RequestLoggi
         }
         finally
         {
+            if (ctx.Request.Path.StartsWithSegments("/api") &&
+                ctx.GetEndpoint() is RouteEndpoint endpoint &&
+                !ctx.Request.Path.StartsWithSegments("/api/user/logs"))
+            {
+                var route = endpoint.RoutePattern.RawText ?? "API";
+                activity.Add(new Activity(DateTimeOffset.UtcNow, ctx.Request.Method, route,
+                    ctx.Response.StatusCode, sw.ElapsedMilliseconds,
+                    ctx.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value,
+                    int.TryParse(ctx.Request.RouteValues["id"]?.ToString(), out var id) ? id : null));
+            }
             log.LogInformation("{Method} {Path} -> {Status} ({Ms} ms)",
                 ctx.Request.Method, ctx.Request.Path, ctx.Response.StatusCode, sw.ElapsedMilliseconds);
         }

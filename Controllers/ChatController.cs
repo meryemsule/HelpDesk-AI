@@ -24,6 +24,14 @@ public class ChatController : ControllerBase
 
     private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
+    [HttpGet("suggestions/{category:int}")]
+    public async Task<IActionResult> Suggestions(int category, [FromServices] IHelpDeskService desk, CancellationToken ct)
+    {
+        var value = (ChatBotApi.Models.ChatCategory)category;
+        if (!Enum.IsDefined(value)) return BadRequest();
+        return Ok(await desk.SuggestionsAsync(_assistant.CategoryId(value), ct));
+    }
+
     [HttpPost("message")]
     public async Task<IActionResult> SendMessage(ChatMessageRequest request, CancellationToken ct)
     {
@@ -32,7 +40,7 @@ public class ChatController : ControllerBase
 
         var recent = await _chatMessageService.RecentAsync(history.Id, ct);
         var reply = await _assistant.AskAsync(new(request.Message, history.Category), recent, ct);
-        await _chatMessageService.SaveExchangeAsync(history.Id, request.Message.Trim(), reply.Message, ct);
+        await _chatMessageService.SaveExchangeAsync(history.Id, request.Message.Trim(), reply, ct);
         return Ok(reply);
     }
 
@@ -46,7 +54,13 @@ public class ChatController : ControllerBase
         var messages = await _chatMessageService
             .GetByChatHistoryIdAsync(chatHistoryId);
 
-        return Ok(messages.Select(m => new { m.Id, m.Message, m.SenderType, m.ChatHistoryId }));
+        return Ok(messages.Select(m =>
+        {
+            var meta = m.ReplyJson is null ? null :
+                System.Text.Json.JsonSerializer.Deserialize<ReplyMetadata>(m.ReplyJson);
+            return new { m.Id, m.Message, m.SenderType, m.ChatHistoryId,
+                Mode = meta?.Mode, Sources = meta?.Sources ?? [] };
+        }));
     }
 
     [HttpPost("history")]

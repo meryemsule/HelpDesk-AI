@@ -1,4 +1,4 @@
-﻿using ChatBotApi.Models;
+using ChatBotApi.Models;
 using ChatBotApi.Repositories;
 
 namespace ChatBotApi.Services;
@@ -16,7 +16,7 @@ public class ChatMessageService : IChatMessageService
     public Task<List<ChatMessage>> RecentAsync(int id, CancellationToken ct) =>
         _repository.RecentAsync(id, ct);
 
-    public Task SaveExchangeAsync(int id, string question, string answer, CancellationToken ct) =>
+    public Task SaveExchangeAsync(int id, string question, ChatBotApi.DTOs.AssistantReply answer, CancellationToken ct) =>
         _repository.SaveExchangeAsync(id, question, answer, ct);
 
     public async Task<ChatMessage> CreateAsync(

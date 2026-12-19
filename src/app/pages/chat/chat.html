@@ -12,6 +12,9 @@
         </div>
       } @empty { <p>İlk sohbetin burada görünecek.</p> }
     </nav>
+    @if (user()?.role === 'Admin') {
+      <button class="new" (click)="router.navigate(['/admin'])"><i class="pi pi-users"></i>Yönetim paneli</button>
+    }
     <div class="profile">
       <b>{{ user()?.firstName?.charAt(0) }}{{ user()?.lastName?.charAt(0) }}</b>
       <span>{{ user()?.fullName }}</span>
@@ -29,7 +32,17 @@
       @for (m of messages(); track $index) {
         <article [class.user]="m.role === 'user'">
           @if (m.role === 'assistant') { <img src="/simge.svg" alt="Asistan"> }
-          <div>{{ m.content }}</div>
+          <div>{{ m.content }}
+            @if (m.mode) { <small class="answer-mode">{{ labels[m.mode] }}</small> }
+            @if (m.sources?.length) {
+              <details class="references">
+                <summary>İlgili SSS kayıtları ({{ m.sources?.length }})</summary>
+                <ul>
+                  @for (source of m.sources; track source.id) { <li>{{ source.question }}</li> }
+                </ul>
+              </details>
+            }
+          </div>
         </article>
       }
       @if (sending()) { <article><i class="pi pi-spin pi-spinner"></i> Bir saniye…</article> }
@@ -47,7 +60,7 @@
         <textarea name="msg" #draft rows="1" aria-label="Mesaj" placeholder="Bir soru sor…" [disabled]="sending()" [(ngModel)]="input" (input)="resize()" (keydown)="keydown($event)"></textarea>
         <div class="tools">
           <label><i class="pi pi-th-large"></i>
-            <select aria-label="Kategori" [(ngModel)]="category" name="category" [disabled]="currentId() !== null || sending()">
+            <select aria-label="Kategori" [ngModel]="category" (ngModelChange)="changeCategory($event)" name="category" [disabled]="currentId() !== null || sending()">
               @for (c of categories.slice(1); track c; let i = $index) { <option [ngValue]="i + 1">{{ c }}</option> }
             </select>
           </label>
@@ -56,9 +69,9 @@
       </form>
       @if (!messages().length && !sending()) {
         <div class="suggestions">
-          <button (click)="suggest('Şifremi nasıl yenilerim?')"><i class="pi pi-key"></i>Şifremi nasıl yenilerim?</button>
-          <button (click)="suggest('VPN bağlantısını nasıl kurarım?')"><i class="pi pi-globe"></i>VPN bağlantısı</button>
-          <button (click)="suggest('E-posta hesabımı nasıl kurarım?')"><i class="pi pi-envelope"></i>E-posta kurulumu</button>
+          @for (question of suggestions(); track $index) {
+            <button (click)="suggest(question)">{{ question }}</button>
+          }
         </div>
       }
     </section>

@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { map, switchMap, tap } from 'rxjs';
 import { API } from './api';
 
-export interface AuthResponse { token: string; fullName: string; email: string; firstName: string; lastName: string; }
+export interface AuthResponse { role?: string; token: string; fullName: string; email: string; firstName: string; lastName: string; }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {

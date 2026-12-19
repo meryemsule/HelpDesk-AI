@@ -27,6 +27,19 @@ public class UserController : ControllerBase
         });
     }
 
+    [Authorize(Roles = "Admin")]
+    [HttpPost("users")]
+    public async Task<IActionResult> Create(RegisterUserDto dto)
+    {
+        var user = await _userService.RegisterAsync(dto);
+        return user == null ? Conflict(new { error = "Bu e-posta zaten kayıtlı." }) : Ok(user);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet("logs")]
+    [ResponseCache(NoStore = true)]
+    public IActionResult Logs([FromServices] Middleware.ActivityLog activity) => Ok(activity.Recent());
+
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterUserDto dto)
     {

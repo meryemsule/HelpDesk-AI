@@ -15,7 +15,7 @@ import { ChatService, HistoryItem, Msg } from '../../core/chat.service';
 export class Chat implements OnInit {
   private api = inject(ChatService);
   private auth = inject(AuthService);
-  private router = inject(Router);
+  readonly router = inject(Router);
 
   histories = signal<HistoryItem[]>([]);
   messages = signal<Msg[]>([]);
@@ -38,8 +38,21 @@ export class Chat implements OnInit {
     field.style.height = Math.min(field.scrollHeight, 160) + 'px';
   }
 
+  suggestions = signal<string[]>([]);
+  readonly labels = { faq: 'Yerel SSS', ai: 'Yapay zekâ', rag: 'Vektör aramalı yapay zekâ', offline: 'Eşleşme yok' };
+
+  changeCategory(category: number) {
+    this.category = category;
+    this.suggestions.set([]);
+    this.api.suggestions(category).subscribe({
+      next: questions => {
+        if (category === this.category) this.suggestions.set(questions);
+      },
+      error: () => { /* Suggestions are optional. Manual input remains available. */ }
+    });
+  }
+
   suggest(question: string) {
-    this.category = 2;
     this.input = question;
     this.draft().nativeElement.focus();
     setTimeout(() => this.resize());
@@ -52,7 +65,7 @@ export class Chat implements OnInit {
     }
   }
 
-  ngOnInit() { this.loadHistories(); }
+  ngOnInit() { this.loadHistories(); this.changeCategory(this.category); }
 
   fail = (e: {status: number; error?: {error?: string}}) => {
     this.sending.set(false);
@@ -80,7 +93,7 @@ export class Chat implements OnInit {
     this.api.history(h.id).subscribe({ next: messages => {
       this.sending.set(false);
       this.newChat();
-      this.category = h.category;
+      if (this.category !== h.category) this.changeCategory(h.category);
       this.currentId.set(h.id);
       this.messages.set(messages);
       this.scroll();
@@ -113,7 +126,7 @@ export class Chat implements OnInit {
       return this.api.send(text, h.id);
     })).subscribe({
       next: r => {
-        this.messages.update(m => [...m, { role: 'assistant', content: r.message }]);
+        this.messages.update(m => [...m, { role: 'assistant', content: r.message, mode: r.mode, sources: r.sources }]);
         this.sending.set(false);
         this.scroll();
       },

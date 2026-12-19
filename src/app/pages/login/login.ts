@@ -22,7 +22,7 @@ export class Login {
     this.loading.set(true);
     this.error.set('');
     this.auth.login(this.email, this.password).subscribe({
-      next: () => this.router.navigate(['/chat']),
+      next: user => this.router.navigate([user.role === 'Admin' ? '/admin' : '/chat']),
       error: e => { this.error.set(e.error?.error ?? 'Giriş başarısız.'); this.loading.set(false); },
     });
   }

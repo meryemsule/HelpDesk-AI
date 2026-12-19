@@ -1,0 +1,40 @@
+<header><div><div class="brand"><img src="/simge.svg" alt="">HelpDesk <span>AI</span></div>
+<a routerLink="/chat">Sohbete git</a><button (click)="logout()">Çıkış yap</button></div></header>
+<main>
+<h1>Yönetim paneli</h1>
+<nav><button [class.active]="!activity" [disabled]="busy()" (click)="load(false)">Kullanıcılar · {{users().length}}</button>
+<button [class.active]="activity" [disabled]="busy()" (click)="load(true)">İşlem kayıtları</button></nav>
+@if (error()) { <p role="alert">{{error()}}</p> }
+@if (notice()) { <p role="status">{{notice()}}</p> }
+@if (activity) {
+<div class="bar"><span>Son 200 API isteği · Uygulama kapanınca temizlenir.</span>
+<button class="primary" [disabled]="busy()" (click)="load(true)">Yenile</button></div>
+<section><table><thead><tr><th>Zaman</th><th>Kullanıcı ID</th><th>İstek</th><th>Hedef ID</th><th>Durum</th><th>Süre</th></tr></thead>
+<tbody>@for (l of logs(); track $index) {
+<tr><td>{{l.at | date:'dd.MM HH:mm:ss'}}</td><td>{{l.userId ?? '—'}}</td><td><strong>{{l.method}}</strong> {{l.route}}</td>
+<td>{{l.target ?? '—'}}</td><td><b [class.red]="l.status >= 400">{{l.status}}</b></td><td>{{l.ms}} ms</td></tr>
+} @empty { <tr><td colspan="6">{{busy()?'Yükleniyor…':'Kayıt yok.'}}</td></tr> }</tbody></table></section>
+} @else {
+@if (draft; as d) {
+<form #form="ngForm" (ngSubmit)="form.valid && save()">
+<h2>{{d.id ? 'Kullanıcıyı düzenle' : 'Yeni kullanıcı'}}</h2>
+<label>Ad<input name="firstName" required [(ngModel)]="d.firstName"></label>
+<label>Soyad<input name="lastName" required [(ngModel)]="d.lastName"></label>
+<label>E-posta<input name="email" type="email" required email [(ngModel)]="d.email"></label>
+@if (!d.id) { <label>Şifre (en az 6 karakter)<input name="password" autocomplete="new-password" type="password" required minlength="6" [(ngModel)]="d.password"></label> }
+<button class="primary" [disabled]="busy() || form.invalid">Kaydet</button>
+<button type="button" [disabled]="busy()" (click)="draft=undefined; error.set('')">Vazgeç</button></form>
+} @else {
+<div class="bar"><input type="search" placeholder="Ad veya e-posta ara" aria-label="Kullanıcı ara" [(ngModel)]="search">
+<button class="primary" [disabled]="busy()" (click)="edit()">+ Kullanıcı ekle</button></div>
+}
+<section><table><thead><tr><th>ID</th><th>Ad soyad</th><th>E-posta</th><th>Yetki</th><th>İşlemler</th></tr></thead>
+<tbody>@for (u of filtered(); track u.id) {
+<tr><td>{{u.id}}</td><td><strong>{{u.firstName}} {{u.lastName}}</strong></td><td>{{u.email}}</td>
+<td><b>{{u.role === 'Admin' ? 'Yönetici' : 'Kullanıcı'}}</b></td>
+<td>@if (u.role !== 'Admin') {
+<button [disabled]="busy() || !!draft" (click)="edit(u)">Düzenle</button><button class="red" [disabled]="busy() || !!draft" (click)="remove(u)">Sil</button>
+} @else { — }</td></tr>
+} @empty { <tr><td colspan="5">{{busy()?'Yükleniyor…':'Kullanıcı bulunamadı.'}}</td></tr> }</tbody></table></section>
+}
+</main>
